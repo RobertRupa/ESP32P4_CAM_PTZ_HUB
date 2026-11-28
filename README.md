@@ -52,6 +52,8 @@ Implemented in [components/network](components/network). Wi-Fi runs on the onboa
 - **mDNS:** the hub answers as `<HUB_HOSTNAME>.local` (default `ptz-hub.local`) and advertises `_http._tcp` on port 80 with TXT `path=/`.
 - **HTTP:** `GET /` status/setup page, `GET /api/status` JSON status, `POST /wifi`, `POST /scan`, `POST /forget`.
 
+The `system` object in `GET /api/status` reports uptime in seconds and two byte-addressable heap pools, `internal_heap` and `psram_heap`. Each includes `free_bytes`, `min_free_bytes` (sum of each matching heap region's low-water mark since boot), and `largest_free_block_bytes` (the largest contiguous allocation currently available). An unavailable pool reports zeros.
+
 Options are under **PTZ Hub network** in `idf.py menuconfig`: `HUB_HOSTNAME`, `HUB_AP_SSID_PREFIX`, `HUB_STA_MAX_RETRY`, `HUB_STA_RETRY_INTERVAL_S`, `HUB_PORTAL_GRACE_S`.
 
 ## Pan / tilt
