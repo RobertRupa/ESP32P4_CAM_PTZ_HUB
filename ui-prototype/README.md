@@ -36,3 +36,7 @@ Serve the prototype on localhost and open the same URL in two tabs. Change a dis
 The independent prototype includes a local diagnostic report with viewport size, theme and density preferences, reduced-motion preference, CSS Grid support, and storage read accessibility. Unknown values are represented as null. Refresh and JSON export are explicit local actions. No addresses, user-agent strings, credentials, camera data or firmware statistics are collected; no data is transmitted. Storage readability is not a guarantee that writes will succeed.
 
 Run `node diagnostics.test.cjs` to check the report schema, normalization and exclusion of unexpected fields. Ten pure-function cases passed in the preparation runtime. Browser DOM and download behaviour have not yet been verified.
+
+## Transfer display settings
+
+Use **Export settings** to download `display-preferences.json`, then use **Import settings** in the destination browser. Version 1 carries the theme, density and note visibility. Import accepts files up to 4 KB and requires all three settings to be valid. Invalid files leave the current preferences intact. Successful imports use the existing browser storage and cross-tab synchronization. If storage is unavailable, settings apply only to the current page session.

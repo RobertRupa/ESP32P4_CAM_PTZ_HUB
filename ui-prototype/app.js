@@ -55,17 +55,21 @@
     return json;
   };
 
+  const downloadJson = (json, filename) => {
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    try { link.click(); }
+    finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  };
+
   byId("diagnostics-refresh").addEventListener("click", refreshDiagnostics);
   byId("diagnostics-export").addEventListener("click", () => {
     try {
-      const blob = new Blob([refreshDiagnostics() + "\n"], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "display-diagnostics.json";
-      document.body.appendChild(link);
-      try { link.click(); }
-      finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+      downloadJson(refreshDiagnostics() + "\n", "display-diagnostics.json");
       byId("diagnostics-status").textContent = "JSON download requested.";
     } catch (_) {
       byId("diagnostics-status").textContent = "Download unavailable. You can select and copy the report.";
@@ -138,6 +142,43 @@
   byId("show-note").addEventListener("change", (event) => {
     updateDisplay({ showNote: event.target.checked });
     report("Component note preference changed.");
+  });
+
+  const preferencesStatus = byId("preferences-status");
+  byId("export-display").addEventListener("click", () => {
+    try {
+      downloadJson(preferences.exportJson(display), "display-preferences.json");
+      preferencesStatus.textContent = "Settings download requested.";
+    } catch (_) {
+      preferencesStatus.textContent = "Settings download unavailable.";
+    }
+  });
+
+  const fileInput = byId("display-file");
+  const importButton = byId("import-display");
+  importButton.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    if (file.size > 4096) {
+      preferencesStatus.textContent = "Choose a settings file of 4 KB or less.";
+      return;
+    }
+    importButton.disabled = true;
+    try {
+      const imported = preferences.parseImport(await file.text());
+      if (imported === null) {
+        preferencesStatus.textContent = "Invalid or unsupported display settings file.";
+        return;
+      }
+      updateDisplay(imported);
+      report("Imported display settings.");
+    } catch (_) {
+      preferencesStatus.textContent = "Unable to read the display settings file.";
+    } finally {
+      importButton.disabled = false;
+    }
   });
 
   byId("reset-display").addEventListener("click", () => {
