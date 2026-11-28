@@ -1,0 +1,60 @@
+menu "PTZ Hub camera"
+
+    config PTZ_CAMERA_SCCB_I2C_PORT
+        int "SCCB (camera control) I2C port"
+        range 0 1
+        default 0
+
+    config PTZ_CAMERA_SCCB_SCL_GPIO
+        int "SCCB SCL GPIO"
+        range 0 54
+        default 8
+        help
+            Waveshare ESP32-P4-Module-DEV-KIT: GPIO8, shared with the audio codec and touch.
+
+    config PTZ_CAMERA_SCCB_SDA_GPIO
+        int "SCCB SDA GPIO"
+        range 0 54
+        default 7
+        help
+            Waveshare ESP32-P4-Module-DEV-KIT: GPIO7, shared with the audio codec and touch.
+
+    config PTZ_CAMERA_SCCB_FREQ_HZ
+        int "SCCB clock (Hz)"
+        range 10000 400000
+        default 100000
+
+    config PTZ_CAMERA_RESET_GPIO
+        int "Sensor reset GPIO (-1 = not connected)"
+        range -1 54
+        default -1
+
+    config PTZ_CAMERA_PWDN_GPIO
+        int "Sensor power-down GPIO (-1 = not connected)"
+        range -1 54
+        default -1
+
+    config PTZ_CAMERA_JPEG_QUALITY
+        int "JPEG quality"
+        range 10 100
+        default 80
+
+    config PTZ_CAMERA_STREAM_PORT
+        int "MJPEG stream HTTP port"
+        range 1 65535
+        default 81
+        help
+            The live view uses its own small HTTP server so long-lived streams do not
+            occupy the main server used by the pan/tilt controls.
+
+    config PTZ_CAMERA_STREAM_MAX_CLIENTS
+        int "Maximum simultaneous MJPEG streams"
+        range 1 3
+        default 2
+
+    config PTZ_CAMERA_STREAM_MAX_FPS
+        int "Maximum encoded frames per second"
+        range 1 30
+        default 15
+
+endmenu
