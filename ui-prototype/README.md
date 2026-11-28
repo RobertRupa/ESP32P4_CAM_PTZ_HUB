@@ -30,3 +30,9 @@ Run `node preferences.test.cjs` (Node.js is only an optional test runner, not a 
 ### Cross-tab synchronization
 
 Serve the prototype on localhost and open the same URL in two tabs. Change a display preference in one tab, then verify that the other tab updates without reloading. Resetting preferences should restore both tabs. This works only when the browser permits shared local storage; direct `file:` URLs may behave differently. Nine synchronization unit cases passed during preparation; browser event delivery was not tested in this revision.
+
+## Browser display diagnostics
+
+The independent prototype includes a local diagnostic report with viewport size, theme and density preferences, reduced-motion preference, CSS Grid support, and storage read accessibility. Unknown values are represented as null. Refresh and JSON export are explicit local actions. No addresses, user-agent strings, credentials, camera data or firmware statistics are collected; no data is transmitted. Storage readability is not a guarantee that writes will succeed.
+
+Run `node diagnostics.test.cjs` to check the report schema, normalization and exclusion of unexpected fields. Ten pure-function cases passed in the preparation runtime. Browser DOM and download behaviour have not yet been verified.

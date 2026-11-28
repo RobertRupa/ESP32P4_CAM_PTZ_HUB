@@ -32,6 +32,47 @@
 
   applyDisplay();
 
+  const mediaPreference = (query) => {
+    try { return window.matchMedia(query).matches; } catch (_) { return null; }
+  };
+  const refreshDiagnostics = () => {
+    let storageReadable = false;
+    try {
+      if (storage) { void storage.length; storageReadable = true; }
+    } catch (_) { /* Storage may be blocked by the browser. */ }
+    let cssGrid = null;
+    try { cssGrid = window.CSS.supports("display", "grid"); } catch (_) { /* Unknown support. */ }
+    const result = buildDisplayReport({
+      width: window.innerWidth, height: window.innerHeight,
+      ...display,
+      systemDark: mediaPreference("(prefers-color-scheme: dark)"),
+      reducedMotion: mediaPreference("(prefers-reduced-motion: reduce)"),
+      cssGrid, storageReadable
+    });
+    const json = JSON.stringify(result, null, 2);
+    byId("diagnostics-output").textContent = json;
+    byId("diagnostics-status").textContent = "Local report refreshed.";
+    return json;
+  };
+
+  byId("diagnostics-refresh").addEventListener("click", refreshDiagnostics);
+  byId("diagnostics-export").addEventListener("click", () => {
+    try {
+      const blob = new Blob([refreshDiagnostics() + "\n"], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "display-diagnostics.json";
+      document.body.appendChild(link);
+      try { link.click(); }
+      finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+      byId("diagnostics-status").textContent = "JSON download requested.";
+    } catch (_) {
+      byId("diagnostics-status").textContent = "Download unavailable. You can select and copy the report.";
+    }
+  });
+  refreshDiagnostics();
+
   window.addEventListener("storage", (event) => {
     const next = preferences.readStorageEvent(event);
     if (next === null) return;

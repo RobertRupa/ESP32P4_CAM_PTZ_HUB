@@ -57,3 +57,6 @@ button { background: var(--accent); color: var(--on-accent); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .preview-scene { transition: none; } }
 
 button.secondary { background: var(--panel); color: var(--ink); border-color: var(--line); }
+
+.action-group { display: flex; flex-wrap: wrap; gap: .5rem; }
+#diagnostics-output { overflow: auto; max-height: 24rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: .4rem; padding: .8rem; font-size: .85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }

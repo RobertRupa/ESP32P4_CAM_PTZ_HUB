@@ -157,3 +157,5 @@ For a verified v1.x board using an SDK with this option, run `idf.py menuconfig`
 For standalone non-actuating interfaces, use responsive HTML/CSS without a JavaScript application framework. Evaluate native browser APIs or a small HTML-fragment library for partial updates. See [AGENTS.md](AGENTS.md). An independent, offline [UI prototype](ui-prototype/README.md) is available for evaluating responsive components, partial DOM updates, and mock-only camera observation and manual framing with synthetic data. The offline prototype also supports browser-local display preferences and a reset action, with standalone preference tests. No firmware integration or frontend dependency is included.
 
 The offline display prototype now also synchronizes appearance preferences across same-origin tabs using native browser storage events. This remains separate from the firmware.
+
+The independent UI prototype also includes a local browser display diagnostic report and JSON export, with unit cases for report normalization. It does not report ESP32 hardware status or communicate with the device.
