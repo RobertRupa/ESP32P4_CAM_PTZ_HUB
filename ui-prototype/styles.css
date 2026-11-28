@@ -55,3 +55,5 @@ button { background: var(--accent); color: var(--on-accent); cursor: pointer; }
 @media (max-width: 42rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 48rem) { .camera-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .preview-scene { transition: none; } }
+
+button.secondary { background: var(--panel); color: var(--ink); border-color: var(--line); }

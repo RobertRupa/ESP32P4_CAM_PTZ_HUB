@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>Embedded UI — design prototype</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="preferences.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -34,6 +35,8 @@
         </label>
         <label class="inline"><input type="checkbox" id="show-note" checked> Show component note</label>
         <p id="note" class="muted">Preferences apply to this prototype only.</p>
+        <button type="button" id="reset-display" class="secondary">Reset display preferences</button>
+        <p id="preferences-status" class="muted" role="status">Display settings are local to this browser.</p>
       </section>
       <section class="panel full" aria-labelledby="camera-title">
         <div class="panel-heading">

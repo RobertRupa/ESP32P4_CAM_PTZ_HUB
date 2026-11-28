@@ -16,7 +16,7 @@ ESP-IDF firmware for an ESP32-P4 camera pan/tilt hub: Wi-Fi with a setup captive
 
 ## Development setup
 
-Install an ESP-IDF release supporting ESP32-P4 and its toolchain. The SDK version and installation path are not pinned by this bootstrap. A user-reported ESP-IDF 6.1 build and verified ESP-IDF 5.5.5 startup-only hardware validation are documented below. Peripheral functionality remains unverified.
+Install an ESP-IDF release supporting ESP32-P4 and its toolchain. The SDK version and installation path are not pinned by this bootstrap. A user-reported ESP-IDF 6.1 build and verified ESP-IDF 5.5.5 startup-only hardware validation are documented below. Later network and camera validation and manual pan/tilt API validation are documented below; physical servo movement remains unverified.
 
 In VS Code, open the repository root or `ESP32P4_CAM_PTZ_HUB.code-workspace`. Install the recommended Espressif ESP-IDF and Microsoft C/C++ extensions. Configure a local SDK using the ESP-IDF extension, select ESP32-P4 as the device target and select the serial port. The native ESP-IDF sidebar provides build, flash and monitor commands. Custom VS Code tasks require `idf.py` in the environment inherited by VS Code; launch VS Code from an activated ESP-IDF shell if necessary.
 
@@ -154,4 +154,4 @@ For a verified v1.x board using an SDK with this option, run `idf.py menuconfig`
 
 ## Web UI preference
 
-For standalone non-actuating interfaces, use responsive HTML/CSS without a JavaScript application framework. Evaluate native browser APIs or a small HTML-fragment library for partial updates. See [AGENTS.md](AGENTS.md). An independent, offline [UI prototype](ui-prototype/README.md) is available for evaluating responsive components, partial DOM updates, and mock-only camera observation and manual framing with synthetic data. No firmware integration or frontend dependency is included.
+For standalone non-actuating interfaces, use responsive HTML/CSS without a JavaScript application framework. Evaluate native browser APIs or a small HTML-fragment library for partial updates. See [AGENTS.md](AGENTS.md). An independent, offline [UI prototype](ui-prototype/README.md) is available for evaluating responsive components, partial DOM updates, and mock-only camera observation and manual framing with synthetic data. The offline prototype also supports browser-local display preferences and a reset action, with standalone preference tests. No firmware integration or frontend dependency is included.

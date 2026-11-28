@@ -6,6 +6,31 @@
   let sample = 0;
   const frame = { x: 0, y: 0 };
   const report = (message) => { byId("activity").textContent = message; };
+  let storage;
+  try { storage = window.localStorage; } catch (_) { storage = null; }
+  const preferences = createPreferences(storage);
+  let display = preferences.load();
+
+  const applyDisplay = () => {
+    byId("theme").value = display.theme;
+    byId("density").value = display.density;
+    byId("show-note").checked = display.showNote;
+    if (display.theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = display.theme;
+    root.dataset.density = display.density;
+    byId("note").hidden = !display.showNote;
+  };
+
+  const updateDisplay = (change) => {
+    display = { ...display, ...change };
+    applyDisplay();
+    const saved = preferences.save(display);
+    byId("preferences-status").textContent = saved
+      ? "Display settings saved in this browser."
+      : "Browser storage unavailable; changes apply to this session.";
+  };
+
+  applyDisplay();
 
   const updateFrame = () => {
     root.style.setProperty("--frame-x", frame.x + "px");
@@ -52,19 +77,26 @@
   });
 
   byId("theme").addEventListener("change", (event) => {
-    const value = event.target.value;
-    if (value === "system") delete root.dataset.theme;
-    else root.dataset.theme = value;
+    updateDisplay({ theme: event.target.value });
     report("Display theme changed.");
   });
 
   byId("density").addEventListener("change", (event) => {
-    root.dataset.density = event.target.value;
+    updateDisplay({ density: event.target.value });
     report("Layout density changed.");
   });
 
   byId("show-note").addEventListener("change", (event) => {
-    byId("note").hidden = !event.target.checked;
+    updateDisplay({ showNote: event.target.checked });
     report("Component note preference changed.");
+  });
+
+  byId("reset-display").addEventListener("click", () => {
+    display = preferences.defaults();
+    applyDisplay();
+    byId("preferences-status").textContent = preferences.reset()
+      ? "Saved display settings cleared."
+      : "Display settings reset for this session; browser storage unavailable.";
+    report("Reset display preferences.");
   });
 })();
