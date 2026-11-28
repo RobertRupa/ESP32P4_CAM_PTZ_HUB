@@ -73,3 +73,22 @@ function testSync(factory) {
 const results = [...runTests(createPreferences), ...testSync(createPreferences)];
 for (const result of results) console.log("PASS " + result);
 console.log(results.length + " tests passed");
+
+const assert = require("node:assert/strict");
+const transfer = createPreferences(null);
+const settings = { theme: "dark", density: "compact", showNote: false };
+const exported = transfer.exportJson({ ...settings, unrelated: "discard" });
+assert.deepEqual(JSON.parse(exported), { version: 1, ...settings });
+assert.deepEqual(transfer.parseImport(exported), settings);
+assert.deepEqual(transfer.parseImport(JSON.stringify({ version: 1, ...settings, extra: true })), settings);
+for (const invalid of [
+  "{", "null", "[]", JSON.stringify(settings),
+  JSON.stringify({ ...settings, version: 2 }),
+  JSON.stringify({ version: 1, ...settings, theme: "invalid" }),
+  JSON.stringify({ version: 1, ...settings, density: "invalid" }),
+  JSON.stringify({ version: 1, ...settings, showNote: "false" }),
+  JSON.stringify({ version: 1, theme: "dark", density: "compact" })
+]) {
+  assert.equal(transfer.parseImport(invalid), null);
+}
+console.log("12 preference transfer checks passed");

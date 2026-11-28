@@ -159,3 +159,5 @@ For standalone non-actuating interfaces, use responsive HTML/CSS without a JavaS
 The offline display prototype now also synchronizes appearance preferences across same-origin tabs using native browser storage events. This remains separate from the firmware.
 
 The independent UI prototype also includes a local browser display diagnostic report and JSON export, with unit cases for report normalization. It does not report ESP32 hardware status or communicate with the device.
+
+The offline prototype can also export and import display preferences using a local JSON file.
