@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Embedded UI — design prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">DEVELOPMENT / UI LAB</p><h1>Embedded UI</h1></div>
+    <label for="theme">Theme
+      <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </label>
+  </header>
+  <main>
+    <p class="notice"><strong>Offline prototype.</strong> All data is synthetic. No hardware or service is connected.</p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="overview-title">
+        <div class="panel-heading"><h2 id="overview-title">Component overview</h2><button type="button" id="refresh">Refresh sample</button></div>
+        <dl class="metrics" id="sample" aria-live="polite">
+          <div><dt>Sample state</dt><dd id="state">Ready</dd></div>
+          <div><dt>Sample number</dt><dd id="number">0</dd></div>
+          <div><dt>Update mode</dt><dd>Local DOM</dd></div>
+        </dl>
+        <p class="muted">Refreshing changes only the sample component.</p>
+      </section>
+      <section class="panel" aria-labelledby="preferences-title">
+        <h2 id="preferences-title">Display preferences</h2>
+        <label for="density">Layout density
+          <select id="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+        </label>
+        <label class="inline"><input type="checkbox" id="show-note" checked> Show component note</label>
+        <p id="note" class="muted">Preferences apply to this prototype only.</p>
+      </section>
+      <section class="panel full" aria-labelledby="activity-title">
+        <h2 id="activity-title">Local activity</h2>
+        <p id="activity" role="status">Prototype ready.</p>
+      </section>
+    </div>
+  </main>
+  <footer>UI prototype · HTML / CSS / native browser APIs</footer>
+</body>
+</html>

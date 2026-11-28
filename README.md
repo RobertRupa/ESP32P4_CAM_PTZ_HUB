@@ -49,4 +49,4 @@ Do not expose unauthenticated interfaces to untrusted networks.
 
 ## Web UI preference
 
-For standalone non-actuating interfaces, use responsive HTML/CSS without a JavaScript application framework. Evaluate native browser APIs or a small HTML-fragment library for partial updates. See [AGENTS.md](AGENTS.md). No frontend implementation or dependency is included yet.
+For standalone non-actuating interfaces, use responsive HTML/CSS without a JavaScript application framework. Evaluate native browser APIs or a small HTML-fragment library for partial updates. See [AGENTS.md](AGENTS.md). An independent, offline [UI prototype](ui-prototype/README.md) is available for evaluating responsive components and partial DOM updates with synthetic data. No firmware integration or frontend dependency is included.

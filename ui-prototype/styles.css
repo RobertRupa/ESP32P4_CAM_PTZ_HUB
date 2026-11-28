@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light;
+  --bg: #f2f4f7; --panel: #fff; --ink: #172331; --muted: #526173;
+  --line: #d6dde5; --accent: #145b91; --on-accent: #fff; --space: 1.25rem;
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark; --bg: #111820; --panel: #19232e; --ink: #e9f0f7;
+    --muted: #a9b9ca; --line: #344658; --accent: #85c7ff; --on-accent: #102233;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark; --bg: #111820; --panel: #19232e; --ink: #e9f0f7;
+  --muted: #a9b9ca; --line: #344658; --accent: #85c7ff; --on-accent: #102233;
+}
+:root[data-density="compact"] { --space: .8rem; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--bg); line-height: 1.5; }
+.topbar, main, footer { max-width: 72rem; margin: auto; padding: var(--space); }
+.topbar, .panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+h1, h2, p { margin: 0 0 .65rem; }
+h1 { font-size: clamp(1.45rem, 4vw, 2rem); }
+h2 { font-size: 1.1rem; }
+.eyebrow { font-size: .75rem; letter-spacing: .12em; color: var(--muted); }
+.notice, .panel { padding: var(--space); border: 1px solid var(--line); border-radius: .6rem; background: var(--panel); }
+.notice { margin-bottom: 1rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+.full { grid-column: 1 / -1; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+.metrics > div { border: 1px solid var(--line); padding: .75rem; border-radius: .4rem; }
+dt, .muted, footer { color: var(--muted); font-size: .88rem; }
+dd { margin: .25rem 0 0; font-weight: 600; }
+label { display: grid; gap: .3rem; margin-bottom: .8rem; font-size: .9rem; }
+.inline { display: flex; align-items: center; }
+select, button { font: inherit; min-height: 2.75rem; border: 1px solid var(--line); border-radius: .4rem; padding: .45rem .75rem; }
+select { background: var(--panel); color: var(--ink); }
+button { background: var(--accent); color: var(--on-accent); cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 42rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
