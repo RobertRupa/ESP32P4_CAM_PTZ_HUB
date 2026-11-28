@@ -3,7 +3,7 @@
     {
       "name": "ESP-IDF",
       "compilerPath": "",
-      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "compileCommands": "/home/konatsu/ESP32P4_CAM_PTZ_HUB/build/default/compile_commands.json",
       "includePath": [
         "${workspaceFolder}/main/**"
       ],

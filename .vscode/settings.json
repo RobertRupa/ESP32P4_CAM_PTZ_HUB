@@ -1,7 +1,8 @@
 {
   "idf.buildPath": "${workspaceFolder}/build",
   "idf.customExtraVars": {
-    "IDF_TARGET": "esp32p4"
+    "IDF_TARGET": "esp32p4",
+    "OPENOCD_USB_ADAPTER_LOCATION": "1-2"
   },
   "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
   "files.associations": {
@@ -13,5 +14,17 @@
   "search.exclude": {
     "**/build": true,
     "**/managed_components": true
-  }
+  },
+  "idf.currentSetup": "/home/konatsu/.espressif/v6.1/esp-idf",
+  "idf.flashType": "UART",
+  "clangd.path": "/home/konatsu/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=/home/konatsu/ESP32P4_CAM_PTZ_HUB/build/default"
+  ],
+  "idf.openOcdConfigs": [
+    "board/esp32p4-builtin.cfg"
+  ],
+  "idf.port": "/dev/ttyACM0"
 }
