@@ -1,0 +1,15 @@
+/build/
+/build_*/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+/.cache/
+/.vscode/.browse.c_cpp.db*
+/.vscode/ipch/
+/compile_commands.json
+*.pyc
+__pycache__/
+.env
+.env.*
+!.env.example
+.DS_Store

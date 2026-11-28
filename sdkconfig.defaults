@@ -1,0 +1,2 @@
+# Default target for a fresh ESP-IDF configuration.
+CONFIG_IDF_TARGET="esp32p4"
