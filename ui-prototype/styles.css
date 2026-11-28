@@ -28,6 +28,20 @@ h2 { font-size: 1.1rem; }
 .notice { margin-bottom: 1rem; }
 .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
 .full { grid-column: 1 / -1; }
+.badge { border: 1px solid var(--line); border-radius: 999px; padding: .2rem .6rem; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.camera-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr); gap: 1.25rem; align-items: start; }
+.preview-viewport { position: relative; min-height: 15rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .4rem; background: #182b36; }
+.preview-scene { position: absolute; inset: -2rem; background: radial-gradient(ellipse at 70% 27%, #fff1bd 0 3%, transparent 3.5%), linear-gradient(168deg, transparent 0 53%, #64866d 53.5% 68%, #344d43 68.5%), linear-gradient(180deg, #83b9cc 0 48%, #d7c7a2 48.5% 54%, #698b8c 54.5%); transform: translate(calc(0px - var(--frame-x, 0px)), calc(0px - var(--frame-y, 0px))); transition: transform .18s ease-out; }
+.preview-label, .preview-caption { position: absolute; padding: .3rem .55rem; border-radius: .25rem; background: rgb(12 22 30 / 75%); color: #fff; font-size: .75rem; }
+.preview-label { top: .65rem; left: .65rem; letter-spacing: .08em; }
+.preview-caption { right: .65rem; bottom: .65rem; }
+.camera-controls { display: grid; gap: .75rem; }
+.camera-controls label { margin: 0; }
+fieldset { margin: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .4rem; }
+legend { padding: 0 .25rem; font-size: .9rem; }
+.frame-pad { display: grid; grid-template-columns: repeat(3, minmax(2.75rem, 1fr)); gap: .4rem; justify-items: stretch; }
+.frame-pad button { padding: .35rem; }
+button:disabled { cursor: not-allowed; opacity: .5; }
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .8rem; margin: 1rem 0; }
 .metrics > div { border: 1px solid var(--line); padding: .75rem; border-radius: .4rem; }
 dt, .muted, footer { color: var(--muted); font-size: .88rem; }
@@ -39,3 +53,5 @@ select { background: var(--panel); color: var(--ink); }
 button { background: var(--accent); color: var(--on-accent); cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 42rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 48rem) { .camera-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .preview-scene { transition: none; } }

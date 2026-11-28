@@ -1,0 +1,34 @@
+menu "PTZ Hub network"
+
+    config HUB_HOSTNAME
+        string "mDNS / DHCP hostname"
+        default "ptz-hub"
+        help
+            Device is reachable as <hostname>.local.
+
+    config HUB_AP_SSID_PREFIX
+        string "Setup portal SSID prefix"
+        default "PTZ-Hub"
+        help
+            The open setup access point is named <prefix>-XXXX, where XXXX is
+            derived from the SoftAP MAC address.
+
+    config HUB_STA_MAX_RETRY
+        int "Connection attempts before the setup portal opens"
+        range 1 50
+        default 5
+
+    config HUB_STA_RETRY_INTERVAL_S
+        int "Background reconnect interval while the portal is open (s)"
+        range 5 600
+        default 30
+
+    config HUB_PORTAL_GRACE_S
+        int "Keep the portal open after a successful connection (s)"
+        range 0 3600
+        default 120
+        help
+            Lets the configuring client read the new address before the
+            setup access point closes.
+
+endmenu

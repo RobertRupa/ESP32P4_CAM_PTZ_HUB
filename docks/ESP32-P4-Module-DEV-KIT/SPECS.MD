@@ -90,10 +90,16 @@ camera:
   dedicated_pins: true
   control_sda: 7
   control_scl: 8
+  # Firmware: I2C0 at 100 kHz as in the Waveshare BSP; OV5647 detected on a v1.3 board (2026-11-28).
+  validated_sensors: [OV5647]
 wireless:
   chip: ESP32-C6
   interface: SDIO
-  host_gpio_mapping: unknown
+  # Source: Waveshare ESP32-P4-Platform factory example (CONFIG_ESP_HOSTED_P4_DEV_BOARD_FUNC_BOARD);
+  # confirmed by an ESP-Hosted 3.1.0 boot log on a v1.3 board (2026-11-28).
+  host_gpio_mapping: {clk: 18, cmd: 19, d0: 14, d1: 15, d2: 16, d3: 17, c6_reset: 54}
+  sdio: {slot: 1, bus_width: 4, clock_khz: 40000}
+  coprocessor_firmware: ESP-Hosted 3.1.0 (as shipped on the validated board)
   debug_header_signals: [C6_IO9, GND, C6_RXD, C6_TXD]
 usb:
   interface: USB_OTG_HS
@@ -114,7 +120,13 @@ power:
 
 ```yaml
 exposed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 20, 21, 22, 23, 24, 25, 26, 27, 32, 33, 36, 37, 38, 45, 46, 47, 48, 53, 54]
-general_purpose_candidates: [0, 1, 2, 4, 5, 6, 20, 21, 22, 23, 24, 25, 26, 27, 36, 45, 46, 47, 48, 54]
+general_purpose_candidates: [0, 1, 2, 6, 20, 21, 22, 23, 24, 25, 26, 27, 36, 45, 46, 47, 48]
+# GPIO54 is exposed on header pin 32 but drives the ESP32-C6 reset under ESP-Hosted; do not reuse it.
+used_by_wireless: [14, 15, 16, 17, 18, 19, 54]
+# Pan/tilt servo signals per HARDWARE.md (LEDC 50 Hz); servos need an external 5 V supply.
+used_by_ptz: {pan: 5, tilt: 4}
+# Camera SCCB (shared onboard I2C bus); the MIPI-CSI lanes are dedicated pins.
+used_by_camera: {sccb_scl: 8, sccb_sda: 7, i2c_port: 0}
 reserved_onboard: [7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31, 34, 35, 39, 40, 41, 42, 43, 44, 49, 50, 51, 52, 53]
 strapping_pins_to_verify: [34, 35, 36, 37, 38]
 shared:

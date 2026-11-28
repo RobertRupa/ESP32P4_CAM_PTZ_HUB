@@ -26,8 +26,6 @@
       "type": "shell",
       "command": "idf.py",
       "args": [
-        "-p",
-        "${input:serialPort}",
         "flash"
       ],
       "options": {
@@ -44,8 +42,6 @@
       "type": "shell",
       "command": "idf.py",
       "args": [
-        "-p",
-        "${input:serialPort}",
         "monitor"
       ],
       "options": {
@@ -62,8 +58,6 @@
       "type": "shell",
       "command": "idf.py",
       "args": [
-        "-p",
-        "${input:serialPort}",
         "build",
         "flash",
         "monitor"
@@ -156,13 +150,6 @@
         "reveal": "always",
         "panel": "dedicated"
       }
-    }
-  ],
-  "inputs": [
-    {
-      "id": "serialPort",
-      "type": "promptString",
-      "description": "Serial port for the connected ESP32-P4 (e.g. /dev/ttyACM0 or COM5)"
     }
   ]
 }

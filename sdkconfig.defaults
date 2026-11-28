@@ -1,2 +1,32 @@
 # Default target for a fresh ESP-IDF configuration.
 CONFIG_IDF_TARGET="esp32p4"
+
+# Wireless: ESP32-P4 uses the module's ESP32-C6 through ESP-Hosted (SDIO).
+# Pin preset per the Waveshare ESP32-P4-Platform configuration for this board.
+CONFIG_SLAVE_IDF_TARGET_ESP32C6=y
+CONFIG_ESP_HOSTED_CP_TARGET_ESP32C6=y
+CONFIG_ESP_HOSTED_P4_DEV_BOARD_FUNC_BOARD=y
+
+# Application image with Wi-Fi, HTTP and mDNS exceeds the 1 MB default app partition.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+CONFIG_FREERTOS_HZ=1000
+
+# Camera: frame buffers need the module's PSRAM. 200 MHz follows the Espressif
+# simple_video_server ESP32-P4 defaults (it requires experimental features).
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_SPEED_200M=y
+CONFIG_ESP_VIDEO_ENABLE_ISP_PIPELINE_CONTROLLER=y
+CONFIG_LWIP_MAX_SOCKETS=16
+# The board has only the MIPI-CSI camera connector; no DVP camera pins.
+# CONFIG_ESP_VIDEO_ENABLE_DVP_VIDEO_DEVICE is not set
+
+# MIPI-CSI sensors probed on the SCCB bus at boot (esp_cam_sensor auto-detect).
+CONFIG_CAMERA_OV5647=y
+CONFIG_CAMERA_OV5647_MIPI_RAW10_1280X960_BINNING_45FPS=y
+CONFIG_CAMERA_OV5647_MIPI_DEFAULT_FMT_RAW10_1280X960_BINNING_45FPS=y
+CONFIG_CAMERA_SC2336=y
+CONFIG_CAMERA_SC202CS=y
+CONFIG_CAMERA_SC2337P=y
+CONFIG_CAMERA_OV5645=y

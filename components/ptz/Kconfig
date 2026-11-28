@@ -1,0 +1,33 @@
+menu "PTZ Hub pan/tilt"
+
+    config PTZ_PAN_GPIO
+        int "PAN servo signal GPIO"
+        range 0 54
+        default 5
+
+    config PTZ_TILT_GPIO
+        int "TILT servo signal GPIO"
+        range 0 54
+        default 4
+
+    config PTZ_PULSE_MIN_US
+        int "Default pulse width at 0 degrees (us)"
+        range 400 2600
+        default 500
+
+    config PTZ_PULSE_MAX_US
+        int "Default pulse width at 180 degrees (us)"
+        range 400 2600
+        default 2500
+
+    config PTZ_HOME_DEG
+        int "Default home position (degrees)"
+        range 0 180
+        default 90
+
+    config PTZ_SPEED_DPS
+        int "Default movement speed (degrees per second)"
+        range 5 600
+        default 90
+
+endmenu

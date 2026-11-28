@@ -35,6 +35,46 @@
         <label class="inline"><input type="checkbox" id="show-note" checked> Show component note</label>
         <p id="note" class="muted">Preferences apply to this prototype only.</p>
       </section>
+      <section class="panel full" aria-labelledby="camera-title">
+        <div class="panel-heading">
+          <h2 id="camera-title">Camera observation</h2>
+          <span class="badge">SIMULATION</span>
+        </div>
+        <div class="camera-layout">
+          <div>
+            <div class="preview-viewport" role="img" aria-label="Synthetic camera scene preview; no camera is connected">
+              <div class="preview-scene" aria-hidden="true"></div>
+              <span class="preview-label">SYNTHETIC PREVIEW</span>
+              <span class="preview-caption" id="source-label">Sample: Camera 0</span>
+            </div>
+            <p class="muted">Synthetic content only. This preview is not a live camera feed.</p>
+          </div>
+          <div class="camera-controls">
+            <label for="camera-source">Sample input
+              <select id="camera-source">
+                <option value="camera-0">Camera 0</option>
+                <option value="camera-1">Camera 1</option>
+                <option value="usb">USB camera</option>
+              </select>
+            </label>
+            <fieldset>
+              <legend>Manual framing demo</legend>
+              <div class="frame-pad" role="group" aria-label="Move the synthetic preview">
+                <span></span>
+                <button type="button" id="frame-up" data-frame="up" aria-label="Move preview up">↑</button>
+                <span></span>
+                <button type="button" id="frame-left" data-frame="left" aria-label="Move preview left">←</button>
+                <button type="button" id="frame-reset">Reset</button>
+                <button type="button" id="frame-right" data-frame="right" aria-label="Move preview right">→</button>
+                <span></span>
+                <button type="button" id="frame-down" data-frame="down" aria-label="Move preview down">↓</button>
+                <span></span>
+              </div>
+            </fieldset>
+            <p class="muted" id="frame-position" aria-live="polite">Mock framing offset: 0, 0</p>
+          </div>
+        </div>
+      </section>
       <section class="panel full" aria-labelledby="activity-title">
         <h2 id="activity-title">Local activity</h2>
         <p id="activity" role="status">Prototype ready.</p>
