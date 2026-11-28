@@ -14,6 +14,7 @@ Run the command from this directory and visit http://127.0.0.1:8080.
 - Responsive grid and reusable panels.
 - System/light/dark theme, density and note visibility controls.
 - Browser-local persistence of display preferences, reset to defaults, and graceful handling of unavailable or invalid storage.
+- Same-origin cross-tab synchronization of display preferences via native storage events. Unrelated keys and other storage areas are ignored.
 - Local sample updates without navigation or full-page reload.
 - Synthetic camera preview with sample input selection and bounded manual framing controls; all changes stay local.
 - Accessible labels, keyboard focus and live status messages.
@@ -25,3 +26,7 @@ Earlier browser rendering, source selection, manual framing and narrow-screen la
 ## Display preferences tests
 
 Run `node preferences.test.cjs` (Node.js is only an optional test runner, not a frontend dependency). The same eight storage and normalization test cases passed during preparation; the updated browser UI was not rendered or tested on hardware. Only theme, density and note visibility are persisted. No hardware settings or credentials are stored.
+
+### Cross-tab synchronization
+
+Serve the prototype on localhost and open the same URL in two tabs. Change a display preference in one tab, then verify that the other tab updates without reloading. Resetting preferences should restore both tabs. This works only when the browser permits shared local storage; direct `file:` URLs may behave differently. Nine synchronization unit cases passed during preparation; browser event delivery was not tested in this revision.

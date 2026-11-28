@@ -47,6 +47,29 @@ function runTests(factory) {
   return results;
 }
 
-const results = runTests(createPreferences);
+function testSync(factory) {
+  const results = [];
+  function check(name, fn) { fn(); results.push(name); }
+  function eq(a,b) { if(JSON.stringify(a)!==JSON.stringify(b)) throw Error("Expected "+JSON.stringify(b)+", got "+JSON.stringify(a)); }
+  const key = "embedded-ui.display.v1";
+  const baseline = {theme:"system",density:"comfortable",showNote:true};
+  const custom = {theme:"dark",density:"compact",showNote:false};
+  const map=new Map();
+  const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+  const first=factory(storage),second=factory(storage);
+  const event=(k=key,area=storage)=>({key:k,storageArea:area});
+  check("shared storage update",()=>{first.save(custom);eq(second.readStorageEvent(event()),custom);});
+  check("unrelated key ignored",()=>eq(second.readStorageEvent(event("other")),null));
+  check("other storage area ignored",()=>eq(second.readStorageEvent(event(key,{})),null));
+  check("missing event ignored",()=>eq(second.readStorageEvent(null),null));
+  check("reset synchronized",()=>{first.reset();eq(second.readStorageEvent(event()),baseline);});
+  check("clear event synchronized",()=>{first.save(custom);map.clear();eq(second.readStorageEvent(event(null)),baseline);});
+  check("stale event payload ignored",()=>{first.save(custom);eq(second.readStorageEvent({...event(),newValue:JSON.stringify(baseline)}),custom);});
+  check("malformed storage synchronized safely",()=>{storage.setItem(key,"{");eq(second.readStorageEvent(event()),baseline);});
+  check("no storage ignored",()=>eq(factory(null).readStorageEvent(event(key,null)),null));
+  return results;
+}
+
+const results = [...runTests(createPreferences), ...testSync(createPreferences)];
 for (const result of results) console.log("PASS " + result);
 console.log(results.length + " tests passed");

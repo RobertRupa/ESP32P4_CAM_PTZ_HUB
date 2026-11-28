@@ -32,6 +32,14 @@
 
   applyDisplay();
 
+  window.addEventListener("storage", (event) => {
+    const next = preferences.readStorageEvent(event);
+    if (next === null) return;
+    display = next;
+    applyDisplay();
+    byId("preferences-status").textContent = "Display settings synchronized from browser storage.";
+  });
+
   const updateFrame = () => {
     root.style.setProperty("--frame-x", frame.x + "px");
     root.style.setProperty("--frame-y", frame.y + "px");

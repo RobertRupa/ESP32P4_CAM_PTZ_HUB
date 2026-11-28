@@ -24,7 +24,13 @@ function createPreferences(storage) {
     try { storage.removeItem(key); return true; }
     catch (_) { return false; }
   }
-  return { load, save, reset, defaults: () => normalize(null) };
+  function readStorageEvent(event) {
+    if (!storage || !event || event.storageArea !== storage) return null;
+    if (event.key !== key && event.key !== null) return null;
+    // Read current storage rather than replaying possibly stale queued event data.
+    return load();
+  }
+  return { load, save, reset, readStorageEvent, defaults: () => normalize(null) };
 }
 
 if (typeof module !== "undefined" && module.exports) module.exports = createPreferences;
