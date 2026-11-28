@@ -340,6 +340,22 @@ void append_camera_section(std::string &h)
         h += "<dt>View</dt><dd id=\"camv\">Still image</dd></dl>"
              "<div class=\"row\"><a href=\"/api/camera/snapshot.jpg?download=1\" download>Save photo</a>"
              "<a href=\"/ptz\">New still</a></div>";
+        h += "<details><summary>Camera and streaming settings</summary>";
+        append_fmt(h, "<form method=post action='/api/camera/settings'>"
+                   "<label>JPEG quality <input name=quality type=number min=10 max=100 required value=%u></label>"
+                   "<label>Frame rate limit <input name=fps type=number min=1 max=30 required value=%u></label>"
+                   "<label>JPEG dimensions <select name=scale><option value=1 %s>Native</option><option value=2 %s>Half width and height</option></select></label>"
+                   "<button>Save stream settings</button></form>", unsigned(cam.jpeg_quality), unsigned(cam.fps_limit), cam.scale == 1 ? "selected" : "", cam.scale == 2 ? "selected" : "");
+        h += "<form method=post action='/api/camera/settings'><input type=hidden name=quality value=45>"
+             "<input type=hidden name=fps value=8><input type=hidden name=scale value=2><button>Use low bandwidth (45 / 8 fps)</button></form>";
+        for (size_t i = 0; i < camera_control_count(); ++i) {
+            camera_control_t c;
+            if (!camera_get_control(i, &c)) continue;
+            append_fmt(h, "<form method=post action='/api/camera/settings'><input type=hidden name=control value='%s'>"
+                       "<label>%s <input type=number name=value min=%d max=%d step=%d required value=%d></label>"
+                       "<button>Apply</button></form>", c.key, c.label, c.minimum, c.maximum, c.step, c.current);
+        }
+        h += "</details>";
     } else {
         append_fmt(h, "<p>Camera %s.</p><p class=\"note\">Connect a supported MIPI-CSI sensor while powered off, "
                       "then restart the hub.</p>",

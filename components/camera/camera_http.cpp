@@ -2,6 +2,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <charconv>
 #include <string>
 #include <vector>
 
@@ -74,6 +75,7 @@ std::string status_object()
     } else {
         append_json_string(j, esp_err_to_name(st.error));
     }
+    append_fmt(j, ",\"jpeg_quality\":%u,\"fps_limit\":%u,\"scale\":%u", unsigned(st.jpeg_quality), unsigned(st.fps_limit), unsigned(st.scale));
     j += '}';
     return j;
 }
@@ -103,6 +105,42 @@ bool wants_download(httpd_req_t *req)
            httpd_query_key_value(query, "download", value, sizeof(value)) == ESP_OK && value[0] == '1';
 }
 
+bool number(const char *body, const char *key, int &value)
+{
+    char text[16];
+    if (httpd_query_key_value(body, key, text, sizeof(text)) != ESP_OK) return false;
+    const auto end = text + strlen(text);
+    const auto parsed = std::from_chars(text, end, value);
+    return parsed.ec == std::errc{} && parsed.ptr == end;
+}
+
+esp_err_t handle_settings(httpd_req_t *req)
+{
+    char body[96];
+    if (!req->content_len || req->content_len >= sizeof(body))
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid settings");
+    size_t used = 0;
+    while (used < req->content_len) {
+        int count = httpd_req_recv(req, body + used, req->content_len - used);
+        if (count <= 0) return ESP_FAIL;
+        used += count;
+    }
+    body[used] = 0;
+    int value, fps, scale;
+    char key[24];
+    esp_err_t result = ESP_ERR_INVALID_ARG;
+    if (httpd_query_key_value(body, "control", key, sizeof(key)) == ESP_OK && number(body, "value", value))
+        result = camera_set_control(key, value);
+    else if (number(body, "quality", value) && number(body, "fps", fps) && number(body, "scale", scale))
+        result = camera_set_stream(value, fps, scale);
+    if (result != ESP_OK)
+        return httpd_resp_send_err(req, result == ESP_ERR_INVALID_ARG ? HTTPD_400_BAD_REQUEST : HTTPD_500_INTERNAL_SERVER_ERROR,
+                                   "Camera settings could not be applied");
+    httpd_resp_set_status(req, "303 See Other");
+    httpd_resp_set_hdr(req, "Location", "/ptz");
+    return httpd_resp_send(req, nullptr, 0);
+}
+
 esp_err_t handle_snapshot(httpd_req_t *req)
 {
     uint32_t seq = 0;
@@ -125,9 +163,9 @@ esp_err_t handle_snapshot(httpd_req_t *req)
 }
 
 // Runs outside the stream server task so several viewers can stream at once.
-void stream_task(void *arg)
+void send_frames(httpd_req_t *req)
 {
-    httpd_req_t *req = static_cast<httpd_req_t *>(arg);
+
     uint32_t seq = 0;
     int timeouts = 0;
     std::vector<uint8_t> jpeg;
@@ -148,6 +186,12 @@ void stream_task(void *arg)
             break;
         }
     }
+}
+
+void stream_task(void *arg)
+{
+    auto *req = static_cast<httpd_req_t *>(arg);
+    send_frames(req);
     camera_internal::stream_release();
     httpd_req_async_handler_complete(req);
     vTaskDelete(nullptr);
@@ -189,7 +233,7 @@ esp_err_t start_stream_server()
     cfg.max_open_sockets = CONFIG_PTZ_CAMERA_STREAM_MAX_CLIENTS + 1;
     cfg.max_uri_handlers = 2;
     cfg.lru_purge_enable = false;
-    cfg.send_wait_timeout = 10;
+    cfg.send_wait_timeout = 2;
     esp_err_t err = httpd_start(&s_stream_server, &cfg);
     if (err != ESP_OK) {
         s_stream_server = nullptr;
@@ -208,6 +252,7 @@ extern "C" esp_err_t camera_http_register(httpd_handle_t server)
     }
     const httpd_uri_t handlers[] = {
         {.uri = "/api/camera", .method = HTTP_GET, .handler = handle_status, .user_ctx = nullptr},
+        {.uri = "/api/camera/settings", .method = HTTP_POST, .handler = handle_settings, .user_ctx = nullptr},
         {.uri = "/api/camera/snapshot.jpg", .method = HTTP_GET, .handler = handle_snapshot, .user_ctx = nullptr},
     };
     for (const auto &h : handlers) {

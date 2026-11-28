@@ -163,3 +163,7 @@ The offline display prototype now also synchronizes appearance preferences acros
 The independent UI prototype also includes a local browser display diagnostic report and JSON export, with unit cases for report normalization. It does not report ESP32 hardware status or communicate with the device.
 
 The offline prototype can also export and import display preferences using a local JSON file.
+
+On the firmware page `/ptz`, open **Camera and streaming settings**. The shared JPEG encoder accepts quality 10–100, a rate limit of 1–30 fps, and native or half-sized output for both snapshots and MJPEG. The low-bandwidth preset selects half width and height (640×480 from 1280×960), quality 45 and a limit of 8 fps. It reduces the pixels to encode and transmit while keeping the sensor mode fixed. Encoded settings are saved together in NVS. Separate live sensor controls appear when the driver supports querying and reading them. Sensor changes apply to the running session and automatic exposure can override manual values.
+
+Send form-encoded `quality`, `fps` and `scale` (1 or 2) together to `POST /api/camera/settings`, or send one supported sensor `control` and integer `value`. Success redirects to the page. Read `jpeg_quality`, `fps_limit`, `scale` and `last_jpeg_bytes` from `GET /api/camera` to compare profiles.

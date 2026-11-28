@@ -2,7 +2,7 @@ idf_component_register(
     SRCS "camera.cpp" "camera_http.cpp" "sensor_name.c"
     INCLUDE_DIRS "include"
     REQUIRES esp_http_server
-    PRIV_REQUIRES esp_driver_jpeg esp_driver_cam esp_timer log
+    PRIV_REQUIRES esp_driver_jpeg esp_driver_cam esp_timer log nvs_flash
 )
 
 # esp_video has no public accessor for the detected sensor's name; sensor_name.c

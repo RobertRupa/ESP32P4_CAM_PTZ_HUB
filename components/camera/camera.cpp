@@ -12,6 +12,7 @@
 #include <mutex>
 
 #include "camera.h"
+#include "nvs.h"
 #include "camera_priv.hpp"
 #include "driver/jpeg_encode.h"
 #include "esp_log.h"
@@ -29,7 +30,16 @@ namespace {
 constexpr char kTag[] = "camera";
 constexpr int kBufferCount = 2;
 constexpr int64_t kDemandWindowUs = 1000000;
-constexpr int64_t kMinEncodeIntervalUs = 1000000 / CONFIG_PTZ_CAMERA_STREAM_MAX_FPS;
+struct StreamSettings { uint8_t quality, fps, scale; };
+StreamSettings s_settings{CONFIG_PTZ_CAMERA_JPEG_QUALITY, CONFIG_PTZ_CAMERA_STREAM_MAX_FPS, 1};
+bool valid_stream(int q, int f, int scale) { return (scale == 1 || scale == 2) && q >= 10 && q <= 100 && f >= 1 && f <= 30; }
+struct SensorField { const char *key, *label; uint32_t id; };
+constexpr SensorField fields[] = {
+    {"exposure", "Exposure", V4L2_CID_EXPOSURE}, {"gain", "Gain index", V4L2_CID_GAIN},
+    {"exposure_us", "Exposure time", V4L2_CID_EXPOSURE_ABSOLUTE},
+    {"ae_level", "Auto exposure target", V4L2_CID_CAMERA_AE_LEVEL},
+    {"hflip", "Horizontal flip", V4L2_CID_HFLIP}, {"vflip", "Vertical flip", V4L2_CID_VFLIP}
+};
 
 std::mutex s_mu;
 std::condition_variable s_cv;
@@ -89,6 +99,24 @@ void set_state(camera_state_t state, esp_err_t err)
     s_status.error = err;
 }
 
+// Compact a dequeued frame before returning it to the capture driver.
+void half_frame(uint8_t *pixels, unsigned w, unsigned h, unsigned bpp, bool uyvy)
+{
+    uint8_t *dst = pixels;
+    for (unsigned y = 0; y < h / 2; ++y) {
+        const uint8_t *src = pixels + size_t(2 * y) * w * bpp;
+        if (uyvy) {
+            for (unsigned x = 0; x < w / 4; ++x, src += 8, dst += 4) {
+                const uint8_t pair[] = {src[0], src[1], src[6], src[5]};
+                memcpy(dst, pair, sizeof(pair));
+            }
+        } else {
+            for (unsigned x = 0; x < w / 2; ++x, src += 2 * bpp, dst += bpp)
+                memmove(dst, src, bpp);
+        }
+    }
+}
+
 void capture_task(void *)
 {
     int64_t last_encode_us = 0;
@@ -111,17 +139,30 @@ void capture_task(void *)
 
         const int64_t now = esp_timer_get_time();
         bool want;
+        int scale;
         {
             std::lock_guard<std::mutex> lk(s_mu);
             s_status.captured++;
             s_status.error = ESP_OK;
-            want = now < s_demand_until_us;
+            want = now < s_demand_until_us && now - last_encode_us >= 1000000 / s_settings.fps;
+            scale = s_settings.scale;
+            s_enc_cfg.image_quality = s_settings.quality;
         }
-        if (want && now - last_encode_us >= kMinEncodeIntervalUs && buf.index < kBufferCount &&
+        if (want && buf.index < kBufferCount &&
             buf.bytesused >= s_frame_size) {
             uint32_t out_len = 0;
             // Encode into the buffer readers are not using; publish it by swapping under the lock.
-            const esp_err_t err = jpeg_encoder_process(s_encoder, &s_enc_cfg, s_frame[buf.index], s_frame_size,
+            auto config = s_enc_cfg;
+            size_t bytes = s_frame_size;
+            if (scale == 2) {
+                const unsigned bpp = bytes / (config.width * config.height);
+                half_frame(s_frame[buf.index], config.width, config.height, bpp,
+                           config.src_type == JPEG_ENCODE_IN_FORMAT_YUV422);
+                config.width /= 2;
+                config.height /= 2;
+                bytes = size_t(config.width) * config.height * bpp;
+            }
+            const esp_err_t err = jpeg_encoder_process(s_encoder, &config, s_frame[buf.index], bytes,
                                                        s_jpeg[back], s_jpeg_cap, &out_len);
             last_encode_us = now;
             if (err == ESP_OK && out_len > 0) {
@@ -257,6 +298,14 @@ esp_err_t open_capture()
 
 extern "C" esp_err_t camera_start(void)
 {
+    nvs_handle_t handle;
+    if (nvs_open("camera", NVS_READONLY, &handle) == ESP_OK) {
+        StreamSettings saved{};
+        size_t len = sizeof(saved);
+        if (nvs_get_blob(handle, "stream_v1", &saved, &len) == ESP_OK && len == sizeof(saved)
+            && valid_stream(saved.quality, saved.fps, saved.scale)) s_settings = saved;
+        nvs_close(handle);
+    }
     esp_video_init_csi_config_t csi = {};
     csi.sccb_config.init_sccb = true;
     csi.sccb_config.i2c_config.port = CONFIG_PTZ_CAMERA_SCCB_I2C_PORT;
@@ -309,6 +358,9 @@ extern "C" void camera_get_status(camera_status_t *out)
 {
     std::lock_guard<std::mutex> lk(s_mu);
     *out = s_status;
+    out->jpeg_quality = s_settings.quality;
+    out->fps_limit = s_settings.fps;
+    out->scale = s_settings.scale;
 }
 
 extern "C" const char *camera_state_name(camera_state_t state)
@@ -371,3 +423,62 @@ void stream_release()
 }
 
 }  // namespace camera_internal
+
+size_t camera_control_count(void) { return sizeof(fields) / sizeof(fields[0]); }
+
+bool camera_get_control(size_t index, camera_control_t *out)
+{
+    if (index >= camera_control_count() || s_fd < 0) return false;
+    const auto &field = fields[index];
+    v4l2_query_ext_ctrl query{};
+    query.id = field.id;
+    if (ioctl(s_fd, VIDIOC_QUERY_EXT_CTRL, &query) != 0 || query.minimum < INT32_MIN ||
+        query.maximum > INT32_MAX || query.step > INT32_MAX ||
+        (query.flags & (V4L2_CTRL_FLAG_DISABLED | V4L2_CTRL_FLAG_READ_ONLY))) return false;
+    v4l2_ext_control ctrl{};
+    ctrl.id = field.id;
+    v4l2_ext_controls controls{};
+    controls.ctrl_class = V4L2_CTRL_ID2CLASS(field.id);
+    controls.count = 1;
+    controls.controls = &ctrl;
+    if (ioctl(s_fd, VIDIOC_G_EXT_CTRLS, &controls) != 0) return false;
+    *out = {field.key, field.label, int(query.minimum), int(query.maximum),
+            std::max(1, int(query.step)), ctrl.value};
+    return true;
+}
+
+esp_err_t camera_set_control(const char *key, int value)
+{
+    for (size_t i = 0; i < camera_control_count(); ++i) {
+        if (strcmp(fields[i].key, key) != 0) continue;
+        camera_control_t info;
+        if (!camera_get_control(i, &info) || value < info.minimum || value > info.maximum ||
+            (int64_t(value) - info.minimum) % info.step) return ESP_ERR_INVALID_ARG;
+        v4l2_ext_control ctrl{};
+        ctrl.id = fields[i].id;
+        ctrl.value = value;
+        v4l2_ext_controls controls{};
+        controls.ctrl_class = V4L2_CTRL_ID2CLASS(ctrl.id);
+        controls.controls = &ctrl;
+        controls.count = 1;
+        return ioctl(s_fd, VIDIOC_S_EXT_CTRLS, &controls) == 0 ? ESP_OK : ESP_FAIL;
+    }
+    return ESP_ERR_INVALID_ARG;
+}
+
+esp_err_t camera_set_stream(int quality, int fps, int scale)
+{
+    if (!valid_stream(quality, fps, scale)) return ESP_ERR_INVALID_ARG;
+    StreamSettings settings{uint8_t(quality), uint8_t(fps), uint8_t(scale)};
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open("camera", NVS_READWRITE, &handle);
+    if (err != ESP_OK) return err;
+    err = nvs_set_blob(handle, "stream_v1", &settings, sizeof(settings));
+    if (err == ESP_OK) err = nvs_commit(handle);
+    nvs_close(handle);
+    if (err == ESP_OK) {
+        std::lock_guard<std::mutex> lock(s_mu);
+        s_settings = settings;
+    }
+    return err;
+}

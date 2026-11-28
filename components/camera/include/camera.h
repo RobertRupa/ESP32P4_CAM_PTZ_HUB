@@ -34,12 +34,24 @@ typedef struct {
     uint32_t captured;     /* frames received from the sensor */
     uint32_t encoded;      /* JPEG frames produced */
     uint32_t last_jpeg_bytes;
+    uint8_t jpeg_quality;
+    uint8_t fps_limit;
+    uint8_t scale;
     uint8_t stream_clients;
     esp_err_t error;       /* last pipeline error, ESP_OK if none */
 } camera_status_t;
 
 /** Probe the SCCB bus, set up capture and start the capture task. Requires PSRAM. */
 esp_err_t camera_start(void);
+typedef struct {
+    const char *key;
+    const char *label;
+    int minimum, maximum, step, current;
+} camera_control_t;
+size_t camera_control_count(void);
+bool camera_get_control(size_t index, camera_control_t *out);
+esp_err_t camera_set_control(const char *key, int value);
+esp_err_t camera_set_stream(int quality, int fps, int scale);
 void camera_get_status(camera_status_t *out);
 const char *camera_state_name(camera_state_t state);
 
